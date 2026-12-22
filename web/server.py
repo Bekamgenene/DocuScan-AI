@@ -14,7 +14,7 @@ import uvicorn
 from starlette.applications import Starlette
 from starlette.middleware.cors import CORSMiddleware
 from starlette.requests import Request
-from starlette.responses import FileResponse, JSONResponse
+from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
@@ -27,6 +27,7 @@ from src.preprocessing.image_loader import (
     load_document_pages_from_bytes,
 )
 from src.preprocessing.pipeline import PREPROCESSING_MODES, preprocess_image
+from src.utils.export import invoice_to_csv
 from src.utils.file_handler import (
     DEFAULT_MAX_FILE_SIZE_MB,
     get_logger,
@@ -321,11 +322,29 @@ async def api_save(request: Request) -> JSONResponse:
         return JSONResponse({"error": f"Could not save files: {exc}"}, status_code=500)
 
 
+async def api_export_csv(request: Request) -> Response:
+    try:
+        payload = await request.json()
+        invoice_data = payload.get("invoice_data")
+        if not isinstance(invoice_data, dict):
+            return JSONResponse({"error": "invoice_data must be a JSON object."}, status_code=400)
+        safe_stem = sanitize_filename(str(payload.get("filename") or "invoice"))
+        csv_text = invoice_to_csv(invoice_data)
+        return Response(
+            content=csv_text,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{safe_stem}.csv"'},
+        )
+    except Exception as exc:
+        return JSONResponse({"error": f"CSV export failed: {exc}"}, status_code=400)
+
+
 routes = [
     Route("/", endpoint=index, methods=["GET"]),
     Route("/api/health", endpoint=api_health, methods=["GET"]),
     Route("/api/process", endpoint=api_process, methods=["POST"]),
     Route("/api/validate", endpoint=api_validate, methods=["POST"]),
+    Route("/api/export/csv", endpoint=api_export_csv, methods=["POST"]),
     Route("/api/save", endpoint=api_save, methods=["POST"]),
     Mount("/static", app=StaticFiles(directory=str(STATIC_DIR)), name="static"),
 ]
