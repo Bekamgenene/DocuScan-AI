@@ -1,7 +1,5 @@
 # DocuScan AI
 
-![CI](https://github.com/Bekamgenene/DocuScan-AI/actions/workflows/ci.yml/badge.svg)
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-2563eb)](https://docuscan-ai-fx4u.onrender.com)
 
 **Live Demo:** https://docuscan-ai-fx4u.onrender.com 
 
