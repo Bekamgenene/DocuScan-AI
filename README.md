@@ -1,6 +1,8 @@
 # DocuScan AI
 
-**DocuScan AI** is a local-first intelligent document processing **web application** that converts scanned or digital commercial invoices (`PNG`, `JPG`, `JPEG`, `PDF`) into structured, editable, machine-readable JSON using **OpenCV**, **pypdfium2**, **Tesseract OCR**, **multi-pass accuracy selection**, and a **Starlette + Uvicorn** web interface (no Streamlit required, no paid APIs).
+![CI](https://github.com/Bekamgenene/DocuScan-AI/actions/workflows/ci.yml/badge.svg)
+
+**DocuScan AI** is a local-first intelligent document processing **web application** that converts scanned or digital commercial invoices (`PNG`, `JPG`, `JPEG`, `PDF`) into structured, editable, machine-readable JSON & CSV using **OpenCV**, **pypdfium2**, **Tesseract OCR**, **multi-pass accuracy selection**, and a **Starlette + Uvicorn** web interface (no Streamlit required, no paid APIs).
 
 Built as a practical Computer Vision & OCR engineering project and as a foundation for **CostPilot** (multimodal AI and automated document understanding).
 
@@ -19,7 +21,7 @@ Built as a practical Computer Vision & OCR engineering project and as a foundati
 - **Direct PDF Text Layer Shortcut**: For digital PDFs with selectable text, reads embedded text directly via `pypdfium2` (zero OCR noise!) and falls back automatically to high-DPI OCR for scanned PDFs.
 - **Commercial Invoice & Line-Item Extraction**: Extracts `invoice_number`, `supplier`, `buyer`, `invoice_date` (ISO `YYYY-MM-DD`), `currency`, `subtotal`, `tax`, `shipping_cost`, `grand_total`, `payment_terms`, and multiple line items. Missing fields are always returned as `null` — never fabricated.
 - **Human-in-the-Loop Verification**: Live validation flags missing required fields, low OCR confidence (`< 70%`), negative amounts, subtotal/tax/shipping mismatches, and line-item arithmetic errors.
-- **Editable Web Workspace & Exports**: Side-by-side original vs. best preprocessed previews, multi-pass benchmark diagnostics table, editable invoice fields, editable line-item table, live re-validated JSON preview, Copy buttons, and Download JSON / `.txt` buttons. Uploads stay in memory unless you click **Save to outputs/**.
+- **Editable Web Workspace & Exports**: Side-by-side original vs. best preprocessed previews, multi-pass benchmark diagnostics table, editable invoice fields, editable line-item table, live re-validated JSON preview, Copy buttons, and **Download JSON / CSV / Text** buttons. Uploads stay in memory unless you click **Save to outputs/**.
 
 ---
 
@@ -125,14 +127,9 @@ DocuScan-AI/
 
 ---
 
-## Example Noise & Shadow Benchmark
+## Reproducible Accuracy Benchmark
 
-Tested on a synthetically degraded invoice with **diagonal shadow lighting**, **Gaussian grain noise (`σ = 14`)**, and **3.5° rotation**:
-
-| Candidate Pass | Confidence | Fields Found | Line Items | Result |
-| :--- | :---: | :---: | :---: | :---: |
-| `auto` (`PSM 4`) | 0.0% | 0 / 8 | 0 | Failed |
-| `shadow_removal` (`PSM 6`) | **92.7%** | **8 / 8** | **2 / 2** | **Winner (`needs_review: false`)** |
+Run `python -m scripts.benchmark` to evaluate synthetic clean, shadowed, noisy, and tilted invoices. See [docs/benchmark_results.md](docs/benchmark_results.md) for the full report (`32/32` fields across 4 test cases, with `3.45°` auto-deskew recovery on a `3.5°` tilted scan).
 
 ---
 
