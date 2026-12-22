@@ -47,6 +47,7 @@ const els = {
   rawTextArea: document.getElementById("raw-text-area"),
   jsonPreview: document.getElementById("json-preview"),
   downloadJsonBtn: document.getElementById("download-json-btn"),
+  downloadCsvBtn: document.getElementById("download-csv-btn"),
   downloadTxtBtn: document.getElementById("download-txt-btn"),
   saveLocalBtn: document.getElementById("save-local-btn"),
   saveStatus: document.getElementById("save-status"),
@@ -514,6 +515,31 @@ els.downloadJsonBtn.addEventListener("click", () => {
   const stem = safeStem(state.result?.filename);
   downloadFile(els.jsonPreview.textContent, `${stem}.json`, "application/json");
 });
+
+if (els.downloadCsvBtn) {
+  els.downloadCsvBtn.addEventListener("click", async () => {
+    if (!state.result) return;
+    const stem = safeStem(state.result.filename);
+    try {
+      const res = await fetch("/api/export/csv", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          filename: state.result.filename,
+          invoice_data: collectCurrentInvoice(),
+        }),
+      });
+      if (!res.ok) {
+        showError("Could not export CSV.");
+        return;
+      }
+      const csvText = await res.text();
+      downloadFile(csvText, `${stem}.csv`, "text/csv;charset=utf-8");
+    } catch (err) {
+      showError(`CSV export failed: ${err.message}`);
+    }
+  });
+}
 
 els.downloadTxtBtn.addEventListener("click", () => {
   const stem = safeStem(state.result?.filename);
