@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#0f172a"/>
+  <!-- Corner viewfinder brackets -->
+  <path d="M14 22V16a2 2 0 0 1 2-2h6" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M50 22V16a2 2 0 0 0-2-2h-6" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M14 42v6a2 2 0 0 0 2 2h6" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M50 42v6a2 2 0 0 1-2 2h-6" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Document sheet -->
+  <path d="M22 18h14l8 8v20a2 2 0 0 1-2 2H22a2 2 0 0 1-2-2V20a2 2 0 0 1 2-2Z" fill="#f8fafc"/>
+  <path d="M36 18v8h8" fill="#cbd5e1"/>
+  <!-- Document text lines -->
+  <rect x="24" y="29" width="12" height="2.4" rx="1.2" fill="#475569"/>
+  <rect x="24" y="34" width="16" height="2.4" rx="1.2" fill="#64748b"/>
+  <rect x="24" y="39" width="13" height="2.4" rx="1.2" fill="#64748b"/>
+  <!-- Optical scan bar -->
+  <rect x="16" y="31.5" width="32" height="2.5" rx="1.25" fill="#2563eb"/>
+</svg>

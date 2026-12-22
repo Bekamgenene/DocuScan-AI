@@ -1,0 +1,11 @@
+opencv-python
+pytesseract
+Pillow
+numpy
+pandas
+pypdfium2
+matplotlib
+starlette
+uvicorn
+python-multipart
+pytest

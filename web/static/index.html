@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocuScan AI — Document Intelligence</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <img src="/static/logo.svg" alt="DocuScan scanner logo" class="brand-logo" width="42" height="42" />
+        <div>
+          <div class="brand-name">DocuScan AI</div>
+          <p class="subtitle">Document Scanning, OCR &amp; Invoice Extraction</p>
+        </div>
+      </div>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle dark or light mode" title="Toggle theme">
+        <svg id="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg id="icon-sun" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="5"/>
+          <line x1="12" y1="1" x2="12" y2="3"/>
+          <line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/>
+          <line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+        <span id="theme-label">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Intro Hero Section with Real Photographic Background -->
+  <section class="hero">
+    <div class="hero-overlay"></div>
+    <div class="container hero-content">
+      <h1>Scan your invoices without retyping them.</h1>
+      <p class="hero-copy">
+        Drop in a photo, scan, or PDF of an invoice. Even if the page is tilted or photographed
+        in poor light, DocuScan cleans it up, pulls out the totals and items, and lets you fix
+        anything before downloading.
+      </p>
+      <div class="hero-actions">
+        <button id="hero-upload-btn" class="btn btn-hero-primary" type="button">Upload an Invoice</button>
+        <button id="hero-sample-btn" class="btn btn-hero-secondary" type="button">Try a Sample</button>
+      </div>
+      <div class="hero-features">
+        <span class="hero-chip">Fixes tilted pages</span>
+        <span class="hero-chip">Cleans up shadows</span>
+        <span class="hero-chip">Reads PDFs &amp; photos</span>
+        <span class="hero-chip">Pulls out line items</span>
+        <span class="hero-chip">Easy to edit &amp; download</span>
+      </div>
+    </div>
+  </section>
+
+  <main class="container" id="workspace">
+    <!-- Upload & Settings Panel -->
+    <section class="card">
+      <div class="upload-layout">
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload invoice">
+          <input id="file-input" type="file" accept=".png,.jpg,.jpeg,.pdf" hidden />
+          <div class="dropzone-icon" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="12" y1="18" x2="12" y2="12"/>
+              <polyline points="9 15 12 12 15 15"/>
+            </svg>
+          </div>
+          <div class="dropzone-title">Drop your invoice here or <span>browse</span></div>
+          <div class="dropzone-hint">Supports PNG, JPG, JPEG &amp; PDF (max <span id="max-size-label">15</span> MB) — processed locally in memory</div>
+          <div id="selected-file" class="selected-file hidden"></div>
+        </div>
+
+        <div class="controls-panel">
+          <div class="field-row">
+            <label for="strategy-select">Accuracy Mode</label>
+            <select id="strategy-select">
+              <option value="high_accuracy" selected>High Accuracy (Multi-Pass Best-of-N)</option>
+              <option value="fast">Fast (Single Pass)</option>
+            </select>
+          </div>
+
+          <div class="field-grid-2">
+            <div class="field-row">
+              <label for="mode-select">Preprocessing</label>
+              <select id="mode-select"></select>
+            </div>
+            <div class="field-row">
+              <label for="psm-select">Tesseract PSM</label>
+              <select id="psm-select"></select>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <label for="lang-input">OCR Language</label>
+            <input id="lang-input" type="text" value="eng" />
+          </div>
+
+          <div class="button-row">
+            <button id="process-btn" class="btn btn-primary" disabled>Process Document</button>
+            <button id="sample-btn" class="btn btn-secondary">Use Sample Invoice</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="error-banner" class="alert alert-error hidden"></div>
+      <div id="loading-bar" class="loading-bar hidden">
+        <div class="spinner"></div>
+        <span id="loading-text">Running adaptive preprocessing, multi-pass OCR, and extraction...</span>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <div id="results-section" class="hidden">
+      <!-- Verification Metrics -->
+      <section class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">OCR Avg Confidence</div>
+          <div id="metric-confidence" class="metric-value">—</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Winning Engine</div>
+          <div id="metric-engine" class="metric-value metric-small">—</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Line Items</div>
+          <div id="metric-items" class="metric-value">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Review Status</div>
+          <div id="metric-review" class="metric-value">—</div>
+        </div>
+      </section>
+
+      <div id="warnings-banner" class="alert alert-warning hidden"></div>
+      <div id="ok-banner" class="alert alert-success hidden"></div>
+
+      <!-- Previews -->
+      <section class="card">
+        <div class="section-header">
+          <h2>Document Previews</h2>
+          <div id="page-controls" class="page-controls hidden">
+            <button id="prev-page" class="btn btn-small">Prev</button>
+            <span id="page-indicator">Page 1 / 1</span>
+            <button id="next-page" class="btn btn-small">Next</button>
+          </div>
+        </div>
+        <div class="preview-grid">
+          <figure class="preview-box">
+            <figcaption>Original Document</figcaption>
+            <img id="preview-original" alt="Original uploaded invoice" />
+          </figure>
+          <figure class="preview-box">
+            <figcaption id="processed-caption">Best Preprocessed Image</figcaption>
+            <img id="preview-processed" alt="Preprocessed invoice used for OCR" />
+          </figure>
+        </div>
+
+        <details class="details-panel">
+          <summary>Multi-Pass OCR Benchmark &amp; Image Quality Diagnostics</summary>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Mode</th>
+                  <th>PSM</th>
+                  <th>Width</th>
+                  <th>Score</th>
+                  <th>Confidence</th>
+                  <th>Words</th>
+                  <th>Fields</th>
+                  <th>Items</th>
+                  <th>Steps</th>
+                </tr>
+              </thead>
+              <tbody id="candidates-body"></tbody>
+            </table>
+          </div>
+          <pre id="quality-json" class="code-box small-code"></pre>
+        </details>
+      </section>
+
+      <!-- Tabs for Editor / Raw Text / JSON -->
+      <section class="card">
+        <div class="tabs-bar">
+          <button class="tab-btn active" data-tab="editor">Extracted Fields &amp; Line Items</button>
+          <button class="tab-btn" data-tab="raw-text">Raw OCR Text</button>
+          <button class="tab-btn" data-tab="json-view">Structured JSON</button>
+        </div>
+
+        <!-- Editable Fields Tab -->
+        <div id="tab-editor" class="tab-content active">
+          <p class="helper-text">Edit any value below. Leaving a field empty outputs <code>null</code> in JSON and updates validation live. OCR is never 100% accurate—always verify flagged fields.</p>
+          <div class="form-grid">
+            <div class="field-row">
+              <label for="f-invoice_number">Invoice Number</label>
+              <input id="f-invoice_number" data-field="invoice_number" type="text" placeholder="null" />
+            </div>
+            <div class="field-row">
+              <label for="f-invoice_date">Invoice Date (YYYY-MM-DD)</label>
+              <input id="f-invoice_date" data-field="invoice_date" type="text" placeholder="null" />
+            </div>
+            <div class="field-row">
+              <label for="f-supplier">Supplier / Exporter</label>
+              <input id="f-supplier" data-field="supplier" type="text" placeholder="null" />
+            </div>
+            <div class="field-row">
+              <label for="f-buyer">Buyer / Consignee</label>
+              <input id="f-buyer" data-field="buyer" type="text" placeholder="null" />
+            </div>
+            <div class="field-row">
+              <label for="f-currency">Currency (ISO Code)</label>
+              <input id="f-currency" data-field="currency" type="text" placeholder="null" />
+            </div>
+            <div class="field-row">
+              <label for="f-payment_terms">Payment Terms</label>
+              <input id="f-payment_terms" data-field="payment_terms" type="text" placeholder="null" />
+            </div>
+            <div class="field-row">
+              <label for="f-subtotal">Subtotal</label>
+              <input id="f-subtotal" data-field="subtotal" data-type="number" type="text" placeholder="null" />
+            </div>
+            <div class="field-row">
+              <label for="f-tax">Tax Amount</label>
+              <input id="f-tax" data-field="tax" data-type="number" type="text" placeholder="null" />
+            </div>
+            <div class="field-row">
+              <label for="f-shipping_cost">Shipping Cost</label>
+              <input id="f-shipping_cost" data-field="shipping_cost" data-type="number" type="text" placeholder="null" />
+            </div>
+            <div class="field-row">
+              <label for="f-grand_total">Grand Total</label>
+              <input id="f-grand_total" data-field="grand_total" data-type="number" type="text" placeholder="null" />
+            </div>
+          </div>
+
+          <div class="section-header line-items-header">
+            <h3>Line Items</h3>
+            <button id="add-item-btn" class="btn btn-small btn-secondary">+ Add Row</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table edit-table">
+              <thead>
+                <tr>
+                  <th>Description</th>
+                  <th style="width:110px">Quantity</th>
+                  <th style="width:130px">Unit Price</th>
+                  <th style="width:130px">Total Price</th>
+                  <th style="width:70px">Remove</th>
+                </tr>
+              </thead>
+              <tbody id="line-items-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Raw OCR Text Tab -->
+        <div id="tab-raw-text" class="tab-content">
+          <div class="section-header">
+            <p class="helper-text">Raw extracted text from the winning OCR pass (or direct PDF text layer).</p>
+            <button id="copy-text-btn" class="btn btn-small btn-secondary">Copy Text</button>
+          </div>
+          <textarea id="raw-text-area" class="raw-textarea" rows="16" spellcheck="false"></textarea>
+        </div>
+
+        <!-- JSON Tab -->
+        <div id="tab-json-view" class="tab-content">
+          <div class="section-header">
+            <p class="helper-text">Live JSON reflecting all manual edits above.</p>
+            <button id="copy-json-btn" class="btn btn-small btn-secondary">Copy JSON</button>
+          </div>
+          <pre id="json-preview" class="code-box"></pre>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="export-bar">
+          <button id="download-json-btn" class="btn btn-primary">Download JSON</button>
+          <button id="download-txt-btn" class="btn btn-secondary">Download Extracted Text</button>
+          <button id="save-local-btn" class="btn btn-ghost">Save to outputs/</button>
+          <span id="save-status" class="save-status"></span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
