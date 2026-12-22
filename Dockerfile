@@ -1,7 +1,10 @@
 FROM python:3.11-slim
 
+# Keep Tesseract single-threaded per process to avoid memory/CPU thrashing on
+# constrained free-tier cloud containers (e.g. Render 512 MB / 0.1 CPU).
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    OMP_THREAD_LIMIT=1 \
     HOST=0.0.0.0 \
     PORT=8000
 
