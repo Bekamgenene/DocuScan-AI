@@ -91,6 +91,58 @@ pytest -v
 
 ---
 
+## Project Structure
+
+```text
+DocuScan-AI/
+├── .github/workflows/ci.yml      # GitHub Actions CI (Pytest + Tesseract)
+├── Dockerfile                    # Production container (Render / Docker)
+├── .dockerignore
+├── render.yaml                   # Render service configuration
+├── LICENSE                       # MIT License
+├── web/
+│   ├── server.py                 # Starlette API + static file server
+│   └── static/
+│       ├── index.html            # Responsive single-page web UI (dark/light mode)
+│       ├── styles.css            # Light & dark theme variables and layout
+│       ├── app.js                # Drag/drop upload, live validation, CSV/JSON exports
+│       ├── logo.svg              # Document-scanner icon & favicon
+│       └── hero-bg.jpg           # Editorial invoice desk intro background
+├── scripts/
+│   └── benchmark.py              # Reproducible synthetic OCR accuracy benchmark
+├── notebooks/
+│   └── experiments.ipynb         # Interactive CV/OCR comparison notebook
+├── src/
+│   ├── main.py                   # CLI entry point
+│   ├── preprocessing/
+│   │   ├── image_loader.py       # Image loading, PDF text layer & rendering
+│   │   ├── grayscale.py
+│   │   ├── noise_removal.py
+│   │   ├── thresholding.py
+│   │   └── pipeline.py           # Deskew, shadow removal, NLM denoise, border suppression
+│   ├── ocr/
+│   │   ├── tesseract_engine.py   # Cross-platform Tesseract wrapper + confidence
+│   │   ├── text_extractor.py
+│   │   └── multi_pass.py         # Best-of-N preprocessing & PSM selector
+│   ├── extraction/               # Invoice header, totals, line items, validation
+│   └── utils/
+│       ├── export.py             # CSV export helper
+│       └── file_handler.py       # Validation, safe I/O, logging
+├── tests/
+│   ├── test_preprocessing.py
+│   ├── test_ocr.py
+│   ├── test_extraction.py
+│   ├── test_export.py
+│   └── test_web.py
+├── docs/
+│   ├── project_documentation.md
+│   └── benchmark_results.md
+├── requirements.txt
+├── .gitignore
+└── README.md
+```
+
+---
 
 ## Reproducible Accuracy Benchmark
 
