@@ -88,44 +88,6 @@ pytest -v
 
 ---
 
-## Project Structure
-
-```text
-DocuScan-AI/
-├── web/
-│   ├── server.py                 # Starlette API + static file server
-│   └── static/
-│       ├── index.html            # Responsive single-page web UI
-│       ├── styles.css            # Modern light theme styles
-│       └── app.js                # Drag/drop upload, live validation, editing, exports
-├── src/
-│   ├── main.py                   # CLI entry point
-│   ├── preprocessing/
-│   │   ├── image_loader.py       # Image loading, PDF text layer & rendering
-│   │   ├── grayscale.py
-│   │   ├── noise_removal.py
-│   │   ├── thresholding.py
-│   │   └── pipeline.py           # Deskew, shadow removal, NLM denoise, border suppression
-│   ├── ocr/
-│   │   ├── tesseract_engine.py   # Tesseract wrapper + word confidence
-│   │   ├── text_extractor.py
-│   │   └── multi_pass.py         # Best-of-N preprocessing & PSM selector
-│   ├── extraction/               # Invoice header, totals, line items, validation
-│   └── utils/
-│       └── file_handler.py       # Validation, safe I/O, logging
-├── tests/
-│   ├── test_preprocessing.py
-│   ├── test_ocr.py
-│   ├── test_extraction.py
-│   └── test_web.py
-├── docs/
-│   └── project_documentation.md
-├── requirements.txt
-├── .gitignore
-└── README.md
-```
-
----
 
 ## Reproducible Accuracy Benchmark
 
