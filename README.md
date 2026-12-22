@@ -1,6 +1,5 @@
 # DocuScan AI
 
-**Live Demo:** https://docuscan-ai-fx4u.onrender.com
 
 DocuScan AI is a web application that extracts information from scanned and digital invoices (PNG, JPG, JPEG, and PDF) and converts it into structured JSON and CSV files.
 
