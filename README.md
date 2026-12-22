@@ -3,7 +3,7 @@
 ![CI](https://github.com/Bekamgenene/DocuScan-AI/actions/workflows/ci.yml/badge.svg)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-2563eb)](https://docuscan-ai-fx4u.onrender.com)
 
-**Live Demo:** https://docuscan-ai-fx4u.onrender.com *(free Render tier — may take 30–60s to wake up on the first visit)*
+**Live Demo:** https://docuscan-ai-fx4u.onrender.com 
 
 **DocuScan AI** is a local-first intelligent document processing **web application** that converts scanned or digital commercial invoices (`PNG`, `JPG`, `JPEG`, `PDF`) into structured, editable, machine-readable JSON & CSV using **OpenCV**, **pypdfium2**, **Tesseract OCR**, **multi-pass accuracy selection**, and a **Starlette + Uvicorn** web interface (no Streamlit required, no paid APIs).
 
