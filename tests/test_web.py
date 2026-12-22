@@ -141,6 +141,36 @@ def test_web_rejects_invalid_upload() -> None:
         _process_document_bytes(b"MZ\x90\x00", "malware.exe")
 
 
+def test_web_export_csv_endpoint() -> None:
+    payload = json.dumps(
+        {
+            "filename": "sample_invoice.png",
+            "invoice_data": {
+                "invoice_number": "INV-2026-99",
+                "supplier": "Demo Supplier",
+                "buyer": "Demo Buyer",
+                "currency": "USD",
+                "grand_total": 120.0,
+                "needs_review": False,
+                "line_items": [
+                    {"description": "USB Cable", "quantity": 6, "unit_price": 20.0, "total_price": 120.0}
+                ],
+            },
+        }
+    ).encode("utf-8")
+    code, body = _asgi_request(
+        "POST",
+        "/api/export/csv",
+        body=payload,
+        headers=[(b"content-type", b"application/json")],
+    )
+    assert code == 200
+    csv_text = body.decode("utf-8")
+    assert "invoice_number,invoice_date,supplier" in csv_text
+    assert "INV-2026-99" in csv_text
+    assert "USB Cable" in csv_text
+
+
 @pytest.mark.skipif(not TESSERACT_CMD.exists(), reason="Local Tesseract OCR is not installed.")
 def test_noisy_shadowed_invoice_multipass_accuracy() -> None:
     img_bytes, degraded = _make_noisy_shadowed_invoice_bytes()
